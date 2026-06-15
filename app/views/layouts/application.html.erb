@@ -2,6 +2,8 @@
 <html>
   <head>
     <title><%= content_for(:title) || "Crypto Exchange" %></title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Crypto Exchange">
@@ -24,8 +26,8 @@
   </head>
 
   <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <body class="bg-gray-900 m-0 p-0">
+    <main class="">
+      <body class="margin: 0 !important; padding: 0 !important; background-color: #0b0e11; overflow: hidden; width: 100vw; height: 100vh;">
       <%= yield %>
       </body>
     </main>

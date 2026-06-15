@@ -1,29 +1,139 @@
-<div class="fixed inset-0 w-screen h-screen bg-gray-900 text-white p-8 overflow-y-auto">
-  <div class="flex justify-between items-center mb-10 border-b border-gray-800 pb-5">
-    <div>
-      <h1 class="text-3xl font-bold tracking-tight">CryptoExchange MVP</h1>
-      <p class="text-gray-400 mt-1">Вы вошли как: <%= current_user.email %></p>
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #0b0e11; color: #eaecef; height: 100vh; width: 100vw; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+  
+  <!-- Хедер Терминала (Фиксированная высота) -->
+  <div style="background: #181a20; height: 60px; padding: 0 25px; border-bottom: 1px solid #2b3139; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; box-sizing: border-box;">
+    <div style="display: flex; align-items: center; gap: 15px;">
+      <h2 style="margin: 0; color: #f0b90b; font-size: 20px; letter-spacing: 0.5px; font-weight: 800;">CRYPTO_EXCHANGE</h2>
+      <span style="background: rgba(240, 185, 11, 0.1); color: #f0b90b; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; border: 1px solid rgba(240, 185, 11, 0.2);">PRO TERMINAL</span>
+      <span style="color: #848e9c; font-size: 13px; margin-left: 10px;">Аккаунт: <strong style="color: #eaecef;"><%= current_user.email %></strong></span>
     </div>
-    <%= link_to "Выйти", destroy_user_session_path, data: { turbo_method: :delete }, class: "bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-medium transition" %>
+    <div>
+      <%= button_to "Выйти", destroy_user_session_path, method: :delete, style: "background: transparent; color: #f6465d; border: 1px solid #f6465d; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;" %>
+    </div>
   </div>
 
-  <div class="max-w-6xl mx-auto">
-    <h2 class="text-xl font-semibold mb-4 text-gray-300">Мои Балансы</h2>
+  <!-- Всплывающие уведомления (Абсолютное позиционирование, чтобы не ломать сетку) -->
+  <% if flash[:notice] || flash[:alert] %>
+    <div style="position: absolute; top: 70px; left: 25px; right: 25px; z-index: 999; font-size: 14px; border-radius: 4px; padding: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); <%= flash[:notice] ? 'background: rgba(14, 203, 129, 0.95); color: #fff;' : 'background: rgba(246, 70, 93, 0.95); color: #fff;' %>">
+      <%= flash[:notice] || flash[:alert] %>
+    </div>
+  <% end %>
+
+  <!-- Главная рабочая область (Занимает все оставшееся пространство) -->
+  <div style="display: flex; flex: 1; overflow: hidden; box-sizing: border-box;">
     
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-      <% @wallets.each do |wallet| %>
-        <div class="bg-gray-800 border border-gray-700 rounded-xl p-6 flex justify-between items-center shadow-lg">
-          <div>
-            <span class="text-sm font-semibold text-gray-400 uppercase tracking-wider"><%= wallet.currency %></span>
-            <div class="text-3xl font-mono font-bold mt-1">
-              <%= wallet.currency == 'USD' ? number_to_currency(wallet.balance) : wallet.balance %>
+    <!-- ЛЕВАЯ ПАНЕЛЬ: Балансы и Форма ордера -->
+    <div style="width: 400px; max-width: 400px; background: #12161a; border-right: 1px solid #2b3139; display: flex; flex-direction: column; flex-shrink: 0; box-sizing: border-box;">
+      
+      <!-- Блок балансов -->
+      <div style="padding: 20px; border-bottom: 1px solid #2b3139;">
+        <h3 style="margin-top: 0; margin-bottom: 15px; color: #848e9c; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Спотовый баланс</h3>
+        <div style="display: flex; gap: 12px;">
+          <% @wallets.each do |wallet| %>
+            <div style="flex: 1; background: #181a20; padding: 12px; border-radius: 4px; border: 1px solid #2b3139;">
+              <span style="color: #848e9c; font-size: 11px; font-weight: bold;"><%= wallet.currency %></span>
+              <div style="font-size: 18px; font-weight: bold; color: #eaecef; margin-top: 4px; font-family: monospace;">
+                <%= wallet.currency == 'USD' ? "$#{sprintf('%.2f', wallet.balance)}" : sprintf('%.4f', wallet.balance) %>
+              </div>
             </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Форма ордера -->
+      <div style="padding: 20px; flex: 1; overflow-y: auto;">
+        <h3 style="margin-top: 0; margin-bottom: 20px; color: #eaecef; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">Создать ордер</h3>
+        
+        <%= form_with model: @order, local: true do |f| %>
+          <div style="margin-bottom: 18px;">
+            <%= f.label :side, "Направление", style: "display: block; margin-bottom: 6px; color: #848e9c; font-size: 12px; text-transform: uppercase;" %>
+            <%= f.select :side, [['КУПИТЬ (Long)', 'buy'], ['ПРОДАТЬ (Short)', 'sell']], {}, style: "width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #2b3139; background: #181a20; color: #eaecef; font-size: 14px; font-weight: bold; box-sizing: border-box;" %>
           </div>
-          <div class="w-12 h-12 rounded-full bg-gray-700 flex items-center justify-center font-bold text-yellow-500 text-lg">
-            <%= wallet.currency[0] %>
+
+          <div style="margin-bottom: 18px;">
+            <%= f.label :price, "Цена за 1 BTC (USD)", style: "display: block; margin-bottom: 6px; color: #848e9c; font-size: 12px; text-transform: uppercase;" %>
+            <%= f.number_field :price, step: :any, required: true, placeholder: "0.00", style: "width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #2b3139; background: #181a20; color: #eaecef; font-size: 14px; font-family: monospace; box-sizing: border-box;" %>
+          </div>
+
+          <div style="margin-bottom: 25px;">
+            <%= f.label :quantity, "Количество (BTC)", style: "display: block; margin-bottom: 6px; color: #848e9c; font-size: 12px; text-transform: uppercase;" %>
+            <%= f.number_field :quantity, step: :any, required: true, placeholder: "0.0000", style: "width: 100%; padding: 10px; border-radius: 4px; border: 1px solid #2b3139; background: #181a20; color: #eaecef; font-size: 14px; font-family: monospace; box-sizing: border-box;" %>
+          </div>
+
+          <%= f.submit "ОТПРАВИТЬ В СТАКАН", style: "width: 100%; background: #f0b90b; color: #0b0e11; border: none; padding: 12px; border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; letter-spacing: 0.5px; text-transform: uppercase;" %>
+        <% end %>
+      </div>
+
+    </div>
+
+    <!-- ЦЕНТРАЛЬНАЯ И ПРАВАЯ ПАНЕЛЬ: Биржевой Стакан (Занимает всё остальное место) -->
+    <div style="flex: 1; background: #161a1e; display: flex; flex-direction: column; box-sizing: border-box;">
+      <div style="padding: 15px 20px; border-bottom: 1px solid #2b3139; background: #181a20;">
+        <h3 style="margin: 0; color: #eaecef; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">Биржевой стакан (BTC / USD)</h3>
+      </div>
+      
+      <div style="display: flex; flex: 1; overflow: hidden; box-sizing: border-box;">
+        
+        <!-- Аски (Продажи) -->
+        <div style="flex: 1; border-right: 1px solid #2b3139; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+          <div style="background: rgba(246, 70, 93, 0.02); padding: 10px 20px; font-size: 12px; font-weight: bold; color: #f6465d; text-transform: uppercase; border-bottom: 1px solid #2b3139;">
+            Ордера на продажу (Asks)
+          </div>
+          <div style="flex: 1; overflow-y: auto; padding: 0 20px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="color: #848e9c; font-size: 11px; border-bottom: 1px solid #2b3139; position: sticky; top: 0; background: #161a1e; z-index: 1;">
+                  <th style="padding: 10px 0;">Цена ($)</th>
+                  <th style="padding: 10px 0; text-align: right;">Размер (BTC)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if @sell_orders.any? %>
+                  <% @sell_orders.each do |order| %>
+                    <tr style="border-bottom: 1px solid #21262c; font-size: 13px; font-family: monospace;">
+                      <td style="padding: 8px 0; color: #f6465d; font-weight: bold;"><%= sprintf('%.2f', order.price) %></td>
+                      <td style="padding: 8px 0; text-align: right; color: #eaecef;"><%= sprintf('%.4f', order.quantity) %></td>
+                    </tr>
+                  <% end %>
+                <% else %>
+                  <tr><td colspan="2" style="padding: 30px 0; color: #474f57; font-size: 12px; text-align: center;">Стакан продаж пуст</td></tr>
+                <% end %>
+              </tbody>
+            </table>
           </div>
         </div>
-      <% end %>
+
+        <!-- Биды (Покупки) -->
+        <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;">
+          <div style="background: rgba(14, 203, 129, 0.02); padding: 10px 20px; font-size: 12px; font-weight: bold; color: #0ecb81; text-transform: uppercase; border-bottom: 1px solid #2b3139;">
+            Ордера на покупку (Bids)
+          </div>
+          <div style="flex: 1; overflow-y: auto; padding: 0 20px;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="color: #848e9c; font-size: 11px; border-bottom: 1px solid #2b3139; position: sticky; top: 0; background: #161a1e; z-index: 1;">
+                  <th style="padding: 10px 0;">Цена ($)</th>
+                  <th style="padding: 10px 0; text-align: right;">Размер (BTC)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if @buy_orders.any? %>
+                  <% @buy_orders.each do |order| %>
+                    <tr style="border-bottom: 1px solid #21262c; font-size: 13px; font-family: monospace;">
+                      <td style="padding: 8px 0; color: #0ecb81; font-weight: bold;"><%= sprintf('%.2f', order.price) %></td>
+                      <td style="padding: 8px 0; text-align: right; color: #eaecef;"><%= sprintf('%.4f', order.quantity) %></td>
+                    </tr>
+                  <% end %>
+                <% else %>
+                  <tr><td colspan="2" style="padding: 30px 0; color: #474f57; font-size: 12px; text-align: center;">Стакан покупок пуст</td></tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
     </div>
+
   </div>
 </div>

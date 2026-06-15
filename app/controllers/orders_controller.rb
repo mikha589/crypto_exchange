@@ -1,5 +1,8 @@
 class OrdersController < ApplicationController
   before_action :authenticate_user!
+  def index
+    redirect_to root_path
+  end
   def create
     @order = current_user.orders.new(order_params)
 

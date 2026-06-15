@@ -1,29 +1,46 @@
-# CryptoExchange Matching Engine (MVP)
+# CryptoExchange Matching Engine
 
-A high-performance, asynchronous cryptocurrency matching engine built with Ruby on Rails. Designed with a focus on high-concurrency safety, protection against Race Conditions, and real-time trading terminal updates.
+A professional, high-performance cryptocurrency matching engine built with Ruby on Rails. Designed with a focus on high-concurrency safety, robust financial data integrity, strict prevention of database deadlocks, and real-time trading terminal data streaming.
 
-## 🚀 Architectural Features & Tech Stack
+## 🛠 Tech Stack
 
-* **Ruby 3.x / Rails 7.x / PostgreSQL** — Core backend stack.
-* **Asynchronous Matching Engine (Sidekiq + Redis):** Heavy matching logic is decoupled from the HTTP request-response cycle and offloaded to background workers.
-* **Race Condition Protection (Pessimistic Locking):** Utilizes PostgreSQL transactions combined with `FOR UPDATE` queries to lock orders and user wallets during execution. This guarantees 100% protection against Double-Spend attacks and negative balances under heavy concurrent loads.
-* **Real-Time Data Streaming (ActionCable + WebSockets + Redis Pub/Sub):** The Orderbook (Bids/Asks) and Market History (Recent Trades) update instantly without requiring a page refresh (F5). It leverages backend partial rendering for lightning-fast HTML element replacements on the frontend.
-* **Sleek Cyberpunk UI:** The trading terminal dashboard and authentication flows feature a clean, dark-themed interface inspired by modern exchanges like Binance.
-
----
-
-## 🛠 Prerequisites
-
-To run this project locally, ensure you have the following installed:
-* Ruby (3.x version)
-* PostgreSQL
-* Redis (required for Sidekiq background jobs and ActionCable WebSockets)
+* **Backend:** Ruby 3.4+ / Rails 8
+* **Database:** PostgreSQL (Primary execution ledger), Redis (Sidekiq queues & ActionCable Pub/Sub)
+* **Frontend:** Tailwind CSS / Importmaps / Hotwire (Turbo & Stimulus)
+* **Background Processing:** Sidekiq / ActiveJob (asynchronous order execution lifecycle)
+* **QA & Security:** StandardRB (Linter), Brakeman (Static Security Analysis), Bundler-Audit
 
 ---
 
-## 💻 Quick Start & Installation
+## 🚀 Architecture Highlights (Middle-Level)
 
-1. **Clone the repository and navigate to the project directory:**
+* **Asynchronous Order Matching (Sidekiq + Redis):** Heavy core business logic for order book evaluation and matching is decoupled from the synchronous HTTP request-response cycle and offloaded to highly scalable background workers.
+* **Race Condition Protection (Pessimistic Locking):** Utilizes PostgreSQL-level transactions combined with explicit `FOR UPDATE` clauses to lock active orders and user wallets during the matching loop. This guarantees 100% protection against double-spend vulnerabilities under high concurrent trading volume.
+* **Deterministic Resource Sorting (Deadlock Prevention):** To eliminate database deadlocks (`Deadlocks`) during simultaneous cross-matching trades, user wallets are loaded and locked in a strict, deterministic sequence sorted by their primary key (`id`).
+* **Real-Time Data Streaming (ActionCable WebSockets):** The order book (Bids/Asks tables) and market history (Recent Trades) update instantly on the client UI without page reloads (F5). It leverages server-side partial rendering injected via a Redis Pub/Sub broadcast channel.
+* **Data Integrity at the Database Level:** Financial balance precision is secured through PostgreSQL numeric data types. The system prevents negative balances using native `CHECK` constraints directly on the database layer.
+
+---
+
+## 📊 Core Trading Features
+
+* **Orderbook Management:** Real-time visual allocation of market depth (Bids and Asks) sorted dynamically by price priority.
+* **Instant Market Execution:** Immediate order state transitions from `pending` to `completed` with instantaneous dual-wallet balance mutation (e.g., deducting USD while crediting BTC).
+* **Market History Tape:** A continuous real-time stream of global trade transactions showing price, quantity, and precise execution time.
+
+---
+
+## 🏁 Getting Started
+
+### Prerequisites
+Ensure you have the following components installed locally:
+* Ruby 3.4.x
+* PostgreSQL (v14+)
+* Redis
+
+### Installation & Setup
+
+1. **Clone the repository:**
    ```bash
    git clone <https://github.com/mikha589/crypto_exchange>
    cd crypto_exchange

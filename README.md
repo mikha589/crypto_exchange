@@ -25,5 +25,5 @@ To run this project locally, ensure you have the following installed:
 
 1. **Clone the repository and navigate to the project directory:**
    ```bash
-   git clone <your_repository_url>
+   git clone <https://github.com/mikha589/crypto_exchange>
    cd crypto_exchange
